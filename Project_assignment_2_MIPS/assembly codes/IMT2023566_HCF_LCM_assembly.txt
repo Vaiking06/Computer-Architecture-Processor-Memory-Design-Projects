@@ -1,0 +1,49 @@
+.data:
+c1:	.word 2
+c2:	.word 2
+a:	.word 12
+b:	.word 18
+
+.text
+main:
+     lw $t0, a				# Loading a as temp1
+     lw $t1, b				# Loading b as temp2
+     lw $t6, c1				# Loading c1
+     lw $t7, c2				# Loading c2
+     lw $s0, a				# having a for further reference
+     lw $s1, b 				# having b for further reference
+     addi $t3, $zero, 0			# Loading zero for reference
+     beq $t0, $t3, zero_case		# checking temp1 == 0
+     beq $t1, $t3, zero_case		# checking temp2 == 0
+     bne $t0, $t1, while_loop1		# jumping to the while loop calculation
+     j lcm				# storing lcm
+zero_case:
+     addi $t0, $zero, 0			# loading zero to temp1
+     addi $t1, $zero, 0			# loading zero to temp2
+     j lcm				# storing lcm
+while_loop1:
+     beq $t0, $t1, lcm			# jumping to store lcm/ breaking the loop
+     slt $t4, $t0, $t1			# checking if temp1<temp2
+     addi $t5, $zero, 1			# loading one for further reference
+     beq $t4, $t5, if_inside_while1	# jumping to instructions inside if block
+     mul $t1, $s1, $t7			# executing the else block
+     addi $t7, $t7, 1 			# updating c2 = c2 + 1
+     j while_loop1			# looping
+if_inside_while1:
+     mul $t0, $s0, $t6			# temp1 = a * c1
+     addi $t6, $t6, 1			# updating c1 = c1 + 1
+     j while_loop1			# redirecting to the while loop
+lcm:
+     add $v0, $t0, $zero		# storing lcm
+     j hcf				# jumping to find the hcf
+hcf:
+     add $v1, $zero, $zero		# initializing hcf to 0
+     mul $s3, $s0, $s1			# product = a * b
+     bne $t0, $s3, while_loop2		# jumping to calculate the hcf
+while_loop2:
+     beq $t0, $s3, end			# loop breaking
+     addi $v1, $v1, 1			# incrementing hcf = hcf + 1
+     mul $t0, $t1, $v1			# temp1 = temp2 * hcf
+     j while_loop2			# looping
+end:
+     nop
